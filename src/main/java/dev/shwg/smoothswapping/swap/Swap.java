@@ -71,12 +71,12 @@ public final class Swap {
         return now - startTime >= duration;
     }
 
-    public float offsetX(float destinationX, float easingProgress) {
-        return (sourceX - destinationX) * (1f - easingProgress);
+    public float offsetX(float targetX, float easingProgress) {
+        return (sourceX - targetX) * (1f - easingProgress);
     }
 
-    public float offsetY(float destinationY, float easingProgress) {
-        return (sourceY - destinationY) * (1f - easingProgress);
+    public float offsetY(float targetY, float easingProgress) {
+        return (sourceY - targetY) * (1f - easingProgress);
     }
 
     public float easedProgress(long now) {
