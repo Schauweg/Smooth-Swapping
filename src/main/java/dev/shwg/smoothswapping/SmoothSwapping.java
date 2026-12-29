@@ -1,18 +1,9 @@
 package dev.shwg.smoothswapping;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import dev.shwg.shwgconfig.api.ClientTickDispatcher;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import dev.shwg.shwgconfig.api.ConfigManager;
 import dev.shwg.smoothswapping.config.SmoothSwappingConfig;
-
-/*? if >=1.20.5 { */
-import net.minecraft.core.component.DataComponents;
-/*?}*/
 
 /*? if fabric {*/
 import net.fabricmc.api.ModInitializer;
@@ -70,27 +61,5 @@ public class SmoothSwapping implements ModInitializer {
     private void init() {
         configManager = ConfigManager.of(CONFIG, "smooth_swapping.json");
         configManager.load();
-
-        ClientTickDispatcher.registerGUI(keyEvent -> {
-            if (keyEvent.matches(InputConstants.KEY_LALT)) {
-                Player player = Minecraft.getInstance().player;
-                if (player != null) {
-                    /*? if >=1.20.5 { */
-                    /*~ if >=1.21.5 '.items.forEach' -> '.forEach'*/
-                    player.getInventory().forEach(stack -> System.out.println(
-                            stack + " bundle=" + stack.get(DataComponents.BUNDLE_CONTENTS)
-                                    + " container=" + stack.get(DataComponents.CONTAINER))
-                    );
-                    /*?} else {*/
-                    /*player.getInventory().items.forEach(stack -> {
-                                if (stack.getItem() != Items.AIR) {
-                                    System.out.println(stack + ", tags: " + stack.getTag());
-                                }
-                            }
-                    );
-                    *//*?}*/
-                }
-            }
-        });
     }
 }

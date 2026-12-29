@@ -16,6 +16,7 @@ import java.util.List;
 
 /*? if >=1.21.11 {*/
 import net.minecraft.util.Util;
+import org.jetbrains.annotations.Nullable;
 /*?} else {*/
 //import net.minecraft.Util;
 /*?}*/
@@ -82,10 +83,7 @@ public final class SwapManager {
     }
 
     public static List<Swap> getSwapsTo(SwapPoint point) {
-        List<Swap> swaps = switch (point.type()) {
-            case SLOT -> INVENTORY_SWAPS.get(point.slotIndex());
-            case CURSOR -> CURSOR_SWAPS;
-        };
+        List<Swap> swaps = swapListFor(point);
         return swaps == null ? Collections.emptyList() : Collections.unmodifiableList(swaps);
     }
 
@@ -110,28 +108,42 @@ public final class SwapManager {
         if (swaps != null) {
             swaps.clear();
         }
+    public static List<Swap> finishSwapsTo(SwapPoint point) {
+        List<Swap> swaps = swapListFor(point);
+        if (swaps == null || swaps.isEmpty()) return Collections.emptyList();
+
+        List<Swap> removed = List.copyOf(swaps);
+        swaps.clear();
+        return removed;
     }
 
-    public static void trimSwapsTo(SwapPoint point, int available) {
-        List<Swap> swaps = switch (point.type()) {
-            case SLOT -> INVENTORY_SWAPS.get(point.slotIndex());
-            case CURSOR -> CURSOR_SWAPS;
-        };
-        if (swaps == null) return;
+    public static List<Swap> trimSwapsTo(SwapPoint point, int available) {
+        List<Swap> swaps = swapListFor(point);
+        if (swaps == null) return Collections.emptyList();
 
         int excess = -available;
         for (Swap swap : swaps) excess += swap.amount();
-
+        List<Swap> removed = new ArrayList<>();
         for (int i = swaps.size() - 1; i >= 0 && excess > 0; i--) {
             Swap swap = swaps.get(i);
             int cut = Math.min(excess, swap.amount());
             excess -= cut;
             if (cut == swap.amount()) {
+                removed.add(swap);
                 swaps.remove(i);
             } else {
+                removed.add(swap.withAmount(cut));
                 swaps.set(i, swap.withAmount(swap.amount() - cut));
             }
         }
+        return removed;
+    }
+
+    private static @Nullable List<Swap> swapListFor(SwapPoint point) {
+        return switch (point.type()) {
+            case SLOT -> INVENTORY_SWAPS.get(point.slotIndex());
+            case CURSOR -> CURSOR_SWAPS;
+        };
     }
 
     public static void addSwap(Swap swap) {

@@ -11,12 +11,12 @@ public final class Swap {
     private final SwapPoint source;
     private final SwapPoint target;
     private final ItemStack stack;
-    private final int sourceX;
-    private final int sourceY;
+    private final float sourceX;
+    private final float sourceY;
     private final long startTime;
     private final long duration;
 
-    private Swap(SwapPoint source, SwapPoint target, ItemStack stack, int sourceX, int sourceY, long startTime, long duration) {
+    private Swap(SwapPoint source, SwapPoint target, ItemStack stack, float sourceX, float sourceY, long startTime, long duration) {
         this.source = source;
         this.target = target;
         this.stack = stack.copy();
@@ -26,17 +26,17 @@ public final class Swap {
         this.duration = Math.max(1, duration);
     }
 
-    private Swap(SwapPoint source, SwapPoint target, ItemStack stack, int sourceX, int sourceY, int targetX, int targetY, long startTime) {
+    private Swap(SwapPoint source, SwapPoint target, ItemStack stack, float sourceX, float sourceY, int targetX, int targetY, long startTime) {
         this(source, target, stack, sourceX, sourceY, startTime, durationFor(sourceX, sourceY, targetX, targetY));
     }
 
-    private static long durationFor(int sourceX, int sourceY, int targetX, int targetY) {
+    private static long durationFor(float sourceX, float sourceY, int targetX, int targetY) {
         float distance = (float) Math.hypot(sourceX - targetX, sourceY - targetY);
         return SmoothSwapping.CONFIG.swapDuration(distance);
     }
 
-    public static Swap of(SwapPoint source, SwapPoint target, ItemStack stack, int startX, int startY, int targetX, int targetY, long startTime) {
-        return new Swap(source, target, stack, startX, startY, targetX, targetY, startTime);
+    public static Swap of(SwapPoint source, SwapPoint target, ItemStack stack, float sourceX, float sourceY, int targetX, int targetY, long startTime) {
+        return new Swap(source, target, stack, sourceX, sourceY, targetX, targetY, startTime);
     }
 
     public static Swap slotToSlot(Slot from, Slot to, ItemStack stack) {
@@ -53,6 +53,11 @@ public final class Swap {
     public static Swap cursorToSlot(int mouseX, int mouseY, Slot targetSlot, ItemStack stack) {
         return new Swap(SwapPoint.CURSOR, SwapPoint.slot(targetSlot.index), stack,
                 mouseX, mouseY, targetSlot.x, targetSlot.y, SwapManager.getFrameTime());
+    }
+
+    // Continues items that were still in flight: starts where they are now, not at the source slot
+    public static Swap redirected(SwapPoint source, SwapPoint target, ItemStack stack, float sourceX, float sourceY, int targetX, int targetY) {
+        return new Swap(source, target, stack, sourceX, sourceY, targetX, targetY, SwapManager.getFrameTime());
     }
 
     public SwapPoint source() {
@@ -79,6 +84,14 @@ public final class Swap {
         return (sourceY - targetY) * (1f - easingProgress);
     }
 
+    public float currentX(float targetX, float easingProgress) {
+        return targetX + offsetX(targetX, easingProgress);
+    }
+
+    public float currentY(float targetY, float easingProgress) {
+        return  sourceY + offsetY(targetY, easingProgress);
+    }
+
     public float easedProgress(long now) {
         return (float) SmoothSwapping.CONFIG.animationCurve.ease(progress(now));
     }
@@ -98,13 +111,9 @@ public final class Swap {
 
     @Override
     public String toString() {
-        return "Swap{" + slotName(source) + " -> " + slotName(target)
+        return "Swap{" + source + " -> " + target
                 + ", " + stack
                 + ", start=(" + sourceX + ", " + sourceY + ")"
                 + ", " + duration + "ms}";
-    }
-
-    private static String slotName(SwapPoint point) {
-        return point.type().name();
     }
 }

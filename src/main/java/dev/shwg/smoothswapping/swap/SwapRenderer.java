@@ -29,8 +29,6 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 
 public class SwapRenderer {
 
-    private static boolean debugTracePrinted;
-
     public interface ItemDraw { void draw(ItemStack stack); }
     public interface DecorationDraw { void draw(ItemStack stack, @Nullable String countText); }
 

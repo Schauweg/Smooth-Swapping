@@ -298,6 +298,7 @@ public final class SwapDetector {
         final SwapPoint swapPoint;
         final ItemStack stack;
         int remaining;
+        final List<Swap> inFlight = new ArrayList<>();
 
         SlotChange(Slot slot, SwapPoint swapPoint, int x, int y, ItemStack stack) {
             this.slot = slot;
