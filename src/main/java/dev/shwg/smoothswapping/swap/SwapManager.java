@@ -100,14 +100,6 @@ public final class SwapManager {
         return Collections.unmodifiableList(CURSOR_SWAPS);
     }
 
-    public static void finishSwapsTo(SwapPoint point) {
-        List<Swap> swaps = switch (point.type()) {
-            case SLOT -> INVENTORY_SWAPS.get(point.slotIndex());
-            case CURSOR -> CURSOR_SWAPS;
-        };
-        if (swaps != null) {
-            swaps.clear();
-        }
     public static List<Swap> finishSwapsTo(SwapPoint point) {
         List<Swap> swaps = swapListFor(point);
         if (swaps == null || swaps.isEmpty()) return Collections.emptyList();
