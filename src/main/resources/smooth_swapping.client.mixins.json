@@ -8,8 +8,10 @@
     "AbstractContainerScreenMixin",
     "GameRendererMixin",
     "GraphicsMixin",
-    "compat.sophisticatedcore.StorageScreenBaseMixin",
-    "compat.sophisticatedcore.StorageContainerMenuBaseMixin"
+    "SlotGroupMixin",
+    "SlotWidgetMixin",
+    "compat.sophisticatedcore.StorageContainerMenuBaseMixin",
+    "compat.sophisticatedcore.StorageScreenBaseMixin"
   ],
   "plugin": "dev.shwg.smoothswapping.mixin.SmoothSwappingMixinPlugin",
   "injectors": {

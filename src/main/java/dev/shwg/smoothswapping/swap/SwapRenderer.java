@@ -182,7 +182,7 @@ public class SwapRenderer {
             original.draw(stack);
             return;
         }
-        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItem(graphics, stack, x, y, slot, original));
+        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItem(graphics, stack, slot.x, slot.y, slot, original));
     }
 
     public static void fallbackSlotRenderItemDecorations(GenericGraphics graphics, Font font, ItemStack stack, int x, int y, @Nullable String countText, DecorationDraw original) {
@@ -191,14 +191,14 @@ public class SwapRenderer {
             original.draw(stack, countText);
             return;
         }
-        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItemDecorations(graphics, font, stack, x, y, countText, slot, original));
+        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItemDecorations(graphics, font, stack, slot.x, slot.y, countText, slot, original));
     }
 
     // The slot this draw call belongs to, or null if the fallback should leave it alone
     private static @Nullable Slot fallbackSlot(ItemStack stack, int x, int y) {
         Slot slot = SlotRenderContext.current();
         if (slot == null || !SwapManager.hasSwapsTo(slot)) return null;
-        if (x != slot.x || y != slot.y) return null;
+        if (x != SlotRenderContext.itemX() || y != SlotRenderContext.itemY()) return null;
         if (!ItemStackUtil.isSameType(stack, slot.getItem())) return null;
         return slot;
     }

@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import java.util.*;
 import java.util.function.Function;
 
+/*? if >=26.4 */
+//import net.minecraft.client.gui.components.inventory.SlotWidget;
+
 public final class SwapDetector {
 
     //ItemStacks from the last rendered frame, used for comparing against current rendered stacks
@@ -98,6 +101,7 @@ public final class SwapDetector {
         wasQuickCrafting = isQuickCrafting;
         lastQuickCraftSlots.clear();
         if (isQuickCrafting) {
+            /*~ if >=26.4 'Slot s' -> 'SlotWidget s', 's.index' -> 's.slot().index'*/
             for (Slot s : accessor.smoothswapping$getQuickCraftSlots()) lastQuickCraftSlots.add(s.index);
         }
     }

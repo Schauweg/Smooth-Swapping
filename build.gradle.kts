@@ -78,6 +78,10 @@ modSettings {
 stonecutter {
     files.disable(!mod.isFabric, "dev/shwg/smoothswapping/config/ModMenuIntegration.java")
 
+    replacements.string(stonecutter.current.parsed >= "26.4") {
+        replace("Mth.clamp(", "Math.clamp(")
+    }
+
     replacements.string(stonecutter.current.parsed < "1.21.11") {
         replace("Identifier", "ResourceLocation")
     }

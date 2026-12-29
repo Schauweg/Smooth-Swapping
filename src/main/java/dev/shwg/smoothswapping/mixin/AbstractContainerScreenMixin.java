@@ -2,14 +2,9 @@ package dev.shwg.smoothswapping.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.shwg.shwgconfig.render.GenericGraphics;
-import dev.shwg.smoothswapping.swap.SlotRenderContext;
 import dev.shwg.smoothswapping.swap.SwapRenderer;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,6 +12,14 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/*? if <26.4 { */
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.shwg.smoothswapping.swap.SlotRenderContext;
+import net.minecraft.client.gui.Font;
+import net.minecraft.world.inventory.Slot;
+/*?} */
 
 /*? if >=1.20 { */
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,8 +32,8 @@ import net.minecraft.world.entity.LivingEntity;
 /*? if >=1.19.4 { */
 import dev.shwg.shwgconfig.render.GraphicsAccessor;
 /*?} else { */
-//import com.mojang.blaze3d.systems.RenderSystem;
-/*?} */
+/*import com.mojang.blaze3d.systems.RenderSystem;
+*//*?} */
 
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
@@ -41,7 +44,8 @@ public class AbstractContainerScreenMixin {
     protected int topPos;
 
     // funneling render item inside render slot into own rendering method
-    /*? if >=26 { */
+    /*? if >=26.4 {*/
+    /**//*?} else if >=26 {*/
     /*/^~ if neoforge 'extractSlot' -> 'renderSlotContents'^/
     @WrapOperation(method = "extractSlot", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;item(Lnet/minecraft/world/item/ItemStack;III)V"),
@@ -51,6 +55,7 @@ public class AbstractContainerScreenMixin {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
+    }
     *//*? else if >=1.20 { */
     /*~ if neoforge 'renderSlot' -> 'renderSlotContents'*/
     @WrapOperation(method = "renderSlot", at = {
@@ -62,12 +67,14 @@ public class AbstractContainerScreenMixin {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
+    }
     /*? else if >=1.19.4 { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderAndDecorateItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"))
     private void smoothswapping$renderSlotItem(ItemRenderer instance, PoseStack poseStack, LivingEntity player, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) poseStack).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(instance, poseStack, player, stack, x, y, seed));
+    }
     *//*? else { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderAndDecorateItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"))
     private void smoothswapping$renderSlotItem(ItemRenderer instance, LivingEntity player, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
@@ -88,17 +95,20 @@ public class AbstractContainerScreenMixin {
                 RenderSystem.applyModelViewMatrix();
             }
         });
-        *//*?} */
     }
+        *//*?} */
+
 
     // funneling render item decorations inside render slot into own rendering method
-    /*? if >=26 { */
+    /*? if >=26.4 {*/
+    /**//*?} else if >=26 {*/
     /*/^~ if neoforge 'extractSlot' -> 'renderSlotContents'^/
     @WrapOperation(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void smoothswapping$renderSlotItemDecoration(GuiGraphics guiGraphics, Font font, ItemStack itemStack, int x, int y, String countText, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot, (stack, text) -> original.call(guiGraphics, font, stack, x, y, text));
+    }
     *//*? else if >=1.20 { */
     /*~ if neoforge 'renderSlot' -> 'renderSlotContents'*/
     @WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
@@ -106,12 +116,14 @@ public class AbstractContainerScreenMixin {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot, (stack, text) -> original.call(guiGraphics, font, stack, x, y, text));
+    }
     /*? else if >=1.19.4 { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderGuiItemDecorations(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void smoothswapping$renderSlotItemDecoration(ItemRenderer instance, PoseStack poseStack, Font font, ItemStack itemStack, int x, int y, String countText, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) poseStack).shwgConfigs$getGraphics();
         SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot, (stack, text) -> original.call(instance, poseStack, font, stack, x, y, text));
+    }
     *//*? else { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderGuiItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void smoothswapping$renderSlotItemDecoration(ItemRenderer instance, Font font, ItemStack itemStack, int x, int y, String countText, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
@@ -132,8 +144,8 @@ public class AbstractContainerScreenMixin {
                 RenderSystem.applyModelViewMatrix();
             }
         });
-        *//*?} */
     }
+        *//*?} */
 
     /*? if >=26.2 {*/
     /*@Unique
@@ -169,7 +181,14 @@ public class AbstractContainerScreenMixin {
 
 
     // funneling render item with decorations inside render floating item into own rendering method
-    /*? if >=26 {*/
+    /*? if >=26.4 {*/
+    /*@WrapMethod(method = "extractFloatingItem")
+    private void smoothswapping$renderFloatingItem(GuiGraphics guiGraphics, ItemStack itemStack, int x, int y, Operation<Void> original) {
+        GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
+        SwapRenderer.swapMouseRenderItemAndDecorations(graphics, itemStack, x - leftPos, y - topPos, null,
+                (stack, text) -> original.call(guiGraphics, stack, x, y));
+    }
+    *//*?} else if >=26 {*/
     /*@WrapMethod(method = "extractFloatingItem")
     private void smoothswapping$renderFloatingItem(GuiGraphics guiGraphics, ItemStack itemStack, int x, int y, String countText, Operation<Void> original) {
         if (smoothswapping$isSnapback(itemStack)) {
@@ -235,7 +254,13 @@ public class AbstractContainerScreenMixin {
 
 
     // actually rendering flying items
-    /*? if >=1.21.6 { */
+    /*? if >=26.4 {*/
+    /*@Inject(method = "extractCarriedItem", at = @At("HEAD"))
+    private void smoothswapping$renderCarriedItemHead(GuiGraphics guiGraphics, CallbackInfo ci) {
+        GenericGraphics g = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
+        g.renderDeferred(guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+    }
+    *//*? } else if >=1.21.6 { */
     /*~ if >=26 'renderCarriedItem' -> 'extractCarriedItem' */
     @Inject(method = "renderCarriedItem", at = @At(value = "HEAD"))
     private void smoothswapping$renderCarriedItemHead(GuiGraphics guiGraphics, int mouseX, int mouseY, CallbackInfo ci) {
@@ -258,7 +283,8 @@ public class AbstractContainerScreenMixin {
 
 
     // Slot context for the fallback: wraps the renderSlot call in vanilla's slot loop (reaches renderSlot overrides)
-    /*? if >=26 {*/
+    /*? if >=26.4 {*/
+    /**//*?} else if >=26 {*/
     /*@WrapOperation(method = "extractSlots", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;II)V"))
     private void smoothswapping$slotContext(AbstractContainerScreen<?> instance, GuiGraphics graphics, Slot slot, int mouseX, int mouseY, Operation<Void> original) {

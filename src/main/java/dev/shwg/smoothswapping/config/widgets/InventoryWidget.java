@@ -660,7 +660,11 @@ public class InventoryWidget extends GenericAbstractWidget {
         public int y;
 
         public WidgetSlot(final Container container, final int slot, final int x, final int y) {
+            /*? if >= 26.4 { */
+            /*super(container, slot, x, y, Section.CONTAINER);
+            *//*? } else { */
             super(container, slot, x, y);
+            /*? } */
             this.x = x;
             this.y = y;
         }

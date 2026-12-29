@@ -9,14 +9,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /*? if >=1.21.11 {*/
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.Nullable;
 /*?} else {*/
 /*import net.minecraft.Util;
 *//*?}*/
@@ -50,10 +49,8 @@ public final class SwapManager {
                 swaps.removeIf(swap -> swap.isFinished(frameTime));
             }
 
-            Minecraft mc = Minecraft.getInstance();
-            Window window = mc.getWindow();
-            int mouseX = (int) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-            int mouseY = (int) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+            int mouseX = mouseX();
+            int mouseY = mouseY();
 
             var accessor = (AbstractContainerScreenAccessor) screen;
             int localX = mouseX - accessor.smoothswapping$getLeftPos() - 8;
@@ -67,6 +64,26 @@ public final class SwapManager {
             SwapDetector.invalidate();
         }
 
+    }
+
+    private static int mouseX() {
+        Minecraft mc = Minecraft.getInstance();
+        Window window = mc.getWindow();
+        /*? if >= 26.4 { */
+        /*return (int) mc.mouseHandler.getScaledXPos(window);
+        *//*? } else { */
+        return (int) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+        /*? } */
+    }
+
+    private static int mouseY() {
+        Minecraft mc = Minecraft.getInstance();
+        Window window = mc.getWindow();
+        /*? if >= 26.4 { */
+        /*return (int) mc.mouseHandler.getScaledYPos(window);
+        *//*? } else { */
+        return (int) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        /*? } */
     }
 
     public static long getFrameTime() {
