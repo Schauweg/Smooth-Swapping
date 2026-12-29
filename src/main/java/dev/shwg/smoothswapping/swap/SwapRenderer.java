@@ -15,12 +15,12 @@ import org.joml.Matrix3x2f;
 /*?}*/
 
 /*? if <1.21.6 {*/
-//import java.util.ArrayList;
-/*?}*/
+/*import java.util.ArrayList;
+*//*?}*/
 
 /*? if >=1.19.4 && <1.21.6 {*/
-//import org.joml.Matrix4f;
-/*?}*/
+/*import org.joml.Matrix4f;
+*//*?}*/
 
 /*? if <1.19.4 {*/
 /*import net.minecraft.client.Minecraft;
@@ -69,8 +69,8 @@ public class SwapRenderer {
     // SwapRenderer
     public static void beginFrame() {
         /*? if <1.21.6 {*/
-        //LEGACY_DEFERRED.clear();
-        /*?}*/
+        /*LEGACY_DEFERRED.clear();
+        *//*?}*/
     }
 
     public static void swapSlotRenderItem(GenericGraphics graphics, ItemStack stack, int x, int y, Slot slot, ItemDraw original) {

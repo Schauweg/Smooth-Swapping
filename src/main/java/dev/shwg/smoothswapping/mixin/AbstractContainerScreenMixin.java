@@ -191,8 +191,8 @@ public class AbstractContainerScreenMixin {
         /*? if >=1.21.6 {*/
         int localX = x - leftPos, localY = y - topPos;
         /*?} else {*/
-        //int localX = x, localY = y;
-        /*?}*/
+        /*int localX = x, localY = y;
+        *//*?}*/
         SwapRenderer.swapMouseRenderItemAndDecorations(graphics, itemStack, localX, localY, countText,
                 (stack, text) -> original.call(guiGraphics, stack, x, y, text));
     }

@@ -8,8 +8,8 @@ public class ItemStackUtil {
         /*? if >=1.20.5 {*/
         return ItemStack.isSameItemSameComponents(a, b);
         /*?} else {*/
-        //return ItemStack.isSameItemSameTags(a, b);
-        /*?}*/
+        /*return ItemStack.isSameItemSameTags(a, b);
+        *//*?}*/
     }
 
     public static ItemStack copyWithCount(ItemStack stack, int count) {

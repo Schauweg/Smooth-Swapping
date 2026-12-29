@@ -21,8 +21,8 @@ public class GraphicsMixin {
     // Fallback for slots whose renderSlot is overridden (vanilla's renderSlot wraps mark their slots as handled)
 
     /*? if >=26 {*/
-    //@WrapMethod(method = "item(Lnet/minecraft/world/item/ItemStack;II)V")
-    /*?} else {*/
+    /*@WrapMethod(method = "item(Lnet/minecraft/world/item/ItemStack;II)V")
+    *//*?} else {*/
     @WrapMethod(method = "renderItem(Lnet/minecraft/world/item/ItemStack;II)V")
      /*?}*/
     private void smoothswapping$fallbackItem(ItemStack stack, int x, int y, Operation<Void> original) {
@@ -34,8 +34,8 @@ public class GraphicsMixin {
     }
 
     /*? if >=26 {*/
-    //@WrapMethod(method = "item(Lnet/minecraft/world/item/ItemStack;III)V")
-    /*?} else {*/
+    /*@WrapMethod(method = "item(Lnet/minecraft/world/item/ItemStack;III)V")
+    *//*?} else {*/
     @WrapMethod(method = "renderItem(Lnet/minecraft/world/item/ItemStack;III)V")
      /*?}*/
     private void smoothswapping$fallbackItemSeeded(ItemStack stack, int x, int y, int seed, Operation<Void> original) {
@@ -47,8 +47,8 @@ public class GraphicsMixin {
     }
 
     /*? if >=26 {*/
-    //@WrapMethod(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
-    /*?} else {*/
+    /*@WrapMethod(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
+    *//*?} else {*/
     @WrapMethod(method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
      /*?}*/
     private void smoothswapping$fallbackDecorations(Font font, ItemStack stack, int x, int y, @Nullable String countText, Operation<Void> original) {
