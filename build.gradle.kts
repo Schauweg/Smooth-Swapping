@@ -22,8 +22,6 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_1_8
 }
 
-
-
 loom {
     runConfigs.all {
         preferGradleTask = true
@@ -78,6 +76,8 @@ modSettings {
 // Stonecutter string replacements - renamed/relocated vanilla classes across
 // versions that aren't expressible as simple `//?` conditionals.
 stonecutter {
+    files.disable(!mod.isFabric, "dev/shwg/smoothswapping/config/ModMenuIntegration.java")
+
     replacements.string(stonecutter.current.parsed < "1.21.11") {
         replace("Identifier", "ResourceLocation")
     }
@@ -122,13 +122,20 @@ repositories {
     }
 }
 
+// ShwgConfig library version without any "+..." suffix. Read from
+// versions/dependencies/<mc>.properties if set there (Stonecraft loads that file
+// into this node's properties), otherwise from the root gradle.properties.
 fun shwgconfigVersion(): String =
-project.findProperty("shwgconfig_version")?.toString()
-?: error("shwgconfig_version is not set in versions/dependencies/${stonecutter.current.version}.properties or gradle.properties")
+    project.findProperty("shwgconfig_version")?.toString()
+        ?: error("shwgconfig_version is not set in versions/dependencies/${stonecutter.current.version}.properties or gradle.properties")
 
-// if ShwgConfig has no build of, e.g. 1.21.10 using the 1.21.9 build, specify in versions/dependencies/<mc>.properties. Defaults to Minecraft version
+// Minecraft version (the library's version node, as in its settings.gradle.kts) of
+// the ShwgConfig build to use. Optional, only set it in
+// versions/dependencies/<mc>.properties (shwgconfig_mc_version) for versions the
+// library has no build of, e.g. 1.21.10 using the 1.21.9 build.
+// Defaults to this node's version.
 fun shwgconfigMcVersion(): String =
-project.findProperty("shwgconfig_mc_version")?.toString() ?: mod.minecraftVersion
+    project.findProperty("shwgconfig_mc_version")?.toString() ?: stonecutter.current.version
 
 dependencies {
     // Pre-26.1 (obfuscated) needs the `mod*` configurations for Loom's remap
@@ -139,13 +146,8 @@ dependencies {
     val shwgconfigVersion = shwgconfigVersion()
     val shwgconfigMcVersion = shwgconfigMcVersion()
 
-    // Local Maven (`publishToMavenLocal` in the library project). Stonecraft versions
-    // the library as "<version>+mc<mc version>", e.g. 0.2.0-alpha.1+mc1.21.9.
-    add(apiConfiguration, "dev.shwg:shwgconfig-${mod.loader}:$shwgconfigVersion+$shwgconfigMcVersion")
-
-    // Modrinth Maven, once the library is approved there. Stonecraft names Modrinth
-    // versions "<version>+<loader>-<mc version>".
-    //add(apiConfiguration, "maven.modrinth:shwgconfig:$shwgconfigVersion+${mod.loader}-$shwgconfigMcVersion")
+    // Modrinth Maven, versions "<version>+<loader>-<mc version>".
+    add(apiConfiguration, "maven.modrinth:shwgconfig:$shwgconfigVersion+${mod.loader}-$shwgconfigMcVersion")
 
 
     // Required by ModMenuIntegration on Fabric.
