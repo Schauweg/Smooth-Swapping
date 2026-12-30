@@ -21,8 +21,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -261,7 +261,6 @@ public class InventoryWidget extends GenericAbstractWidget {
         if (mouseStack.isEmpty()) {
             ItemStack slotStack = slot.getItem();
             if (!slotStack.isEmpty()) {
-                finishSwapsTo(slot);
                 mouseStack = slotStack.copy();
                 slot.set(ItemStack.EMPTY);
                 animateSlotToCursor(slot, mouseStack);
@@ -278,7 +277,6 @@ public class InventoryWidget extends GenericAbstractWidget {
             ItemStack slotStack = slot.getItem();
             if (slotStack.isEmpty()) return;
 
-            finishSwapsTo(slot);
             ItemStack remaining = slotStack.copy();
             mouseStack = remaining.split((slotStack.getCount() + 1) / 2);
             slot.set(remaining);
@@ -322,8 +320,6 @@ public class InventoryWidget extends GenericAbstractWidget {
         }
 
         // Different items: cursor and slot trade places
-        finishSwapsTo(slot);
-        finishCursorSwaps();
         ItemStack previous = slotStack.copy();
         animateCursorToSlot(slot, mouseStack);
         animateSlotToCursor(slot, previous);
@@ -376,7 +372,6 @@ public class InventoryWidget extends GenericAbstractWidget {
             ItemStack remaining = slot.getItem().copy();
             int amount = Math.min(maxCount - mouseStack.getCount(), remaining.getCount());
 
-            finishSwapsTo(slot);
             addSlotToCursorSwap(slot, ItemStackUtil.copyWithCount(remaining, amount));
             mouseStack.grow(amount);
             remaining.shrink(amount);
@@ -388,8 +383,6 @@ public class InventoryWidget extends GenericAbstractWidget {
         ItemStack firstStack = first.getItem().copy();
         ItemStack secondStack = second.getItem().copy();
 
-        finishSwapsTo(first);
-        finishSwapsTo(second);
         animateSlotToSlot(first, second, firstStack);
         animateSlotToSlot(second, first, secondStack);
 
@@ -476,7 +469,6 @@ public class InventoryWidget extends GenericAbstractWidget {
 
     private void quickMove(WidgetSlot source) {
         ItemStack remaining = source.getItem().copy();
-        finishSwapsTo(source);
 
         if (isSlotInHotbar(source.getContainerSlot())) {
             insertIntoRange(source, remaining, 0, hotbarStart(), false);
@@ -521,36 +513,86 @@ public class InventoryWidget extends GenericAbstractWidget {
 
     private void animateSlotToSlot(WidgetSlot from, WidgetSlot to, ItemStack moved) {
         if (moved.isEmpty() || from == to) return;
-        Swap swap = Swap.of(SwapPoint.slot(from.getContainerSlot()), SwapPoint.slot(to.getContainerSlot()), moved,
-                from.x, from.y, to.x, to.y, frameTime);
-        slotSwaps.computeIfAbsent(to, s -> new ArrayList<>()).add(swap);
+        SwapPoint source = SwapPoint.slot(from.getContainerSlot());
+        SwapPoint target = SwapPoint.slot(to.getContainerSlot());
+        List<Swap> targetSwaps = slotSwaps.computeIfAbsent(to, s -> new ArrayList<>());
+
+        int fromSlot = redirectInFlight(slotSwaps.get(from), moved, from.x, from.y, source, target, to.x, to.y, targetSwaps);
+        if (fromSlot == 0) return;
+        targetSwaps.add(Swap.of(source, target, ItemStackUtil.copyWithCount(moved, fromSlot),
+                from.x, from.y, to.x, to.y, frameTime));
     }
 
     private void animateSlotToCursor(WidgetSlot from, ItemStack moved) {
-        if (!animateCursorClicks()) return;
+        if (!animateCursorClicks()) {
+            // not animated, but whatever was flying into the slot still left it
+            redirectInFlight(slotSwaps.get(from), moved, from.x, from.y,
+                    SwapPoint.slot(from.getContainerSlot()), SwapPoint.CURSOR, lastMouseX - 8, lastMouseY - 8, null);
+            return;
+        }
         addSlotToCursorSwap(from, moved);
     }
 
+    // No setting check: the double-click collect is always animated, like in-game
     private void addSlotToCursorSwap(WidgetSlot from, ItemStack moved) {
         if (moved.isEmpty()) return;
-        Swap swap = Swap.of(SwapPoint.slot(from.getContainerSlot()), SwapPoint.CURSOR, moved,
-                from.x, from.y, lastMouseX - 8, lastMouseY - 8, frameTime);
-        cursorSwaps.add(swap);
+        SwapPoint source = SwapPoint.slot(from.getContainerSlot());
+        int cursorX = lastMouseX - 8;
+        int cursorY = lastMouseY - 8;
+
+        int fromSlot = redirectInFlight(slotSwaps.get(from), moved, from.x, from.y, source, SwapPoint.CURSOR, cursorX, cursorY, cursorSwaps);
+        if (fromSlot == 0) return;
+        cursorSwaps.add(Swap.of(source, SwapPoint.CURSOR, ItemStackUtil.copyWithCount(moved, fromSlot),
+                from.x, from.y, cursorX, cursorY, frameTime));
     }
 
     private void animateCursorToSlot(WidgetSlot to, ItemStack moved) {
-        if (moved.isEmpty() || !animateCursorClicks()) return;
-        Swap swap = Swap.of(SwapPoint.CURSOR, SwapPoint.slot(to.getContainerSlot()), moved,
-                lastMouseX - 8, lastMouseY - 8, to.x, to.y, frameTime);
-        slotSwaps.computeIfAbsent(to, s -> new ArrayList<>()).add(swap);
+        if (moved.isEmpty()) return;
+        SwapPoint target = SwapPoint.slot(to.getContainerSlot());
+        int cursorX = lastMouseX - 8;
+        int cursorY = lastMouseY - 8;
+
+        if (!animateCursorClicks()) {
+            // not animated, but whatever was flying to the cursor still left it
+            redirectInFlight(cursorSwaps, moved, cursorX, cursorY, SwapPoint.CURSOR, target, to.x, to.y, null);
+            return;
+        }
+
+        List<Swap> targetSwaps = slotSwaps.computeIfAbsent(to, s -> new ArrayList<>());
+        int fromCursor = redirectInFlight(cursorSwaps, moved, cursorX, cursorY, SwapPoint.CURSOR, target, to.x, to.y, targetSwaps);
+        if (fromCursor == 0) return;
+        targetSwaps.add(Swap.of(SwapPoint.CURSOR, target, ItemStackUtil.copyWithCount(moved, fromCursor),
+                cursorX, cursorY, to.x, to.y, frameTime));
+    }
+
+    private int redirectInFlight(@Nullable List<Swap> incoming, ItemStack moved, int sourceX, int sourceY,
+                                 SwapPoint source, SwapPoint target, int targetX, int targetY, @Nullable List<Swap> targetSwaps) {
+        int fromSource = moved.getCount();
+        if (incoming == null) return fromSource;
+
+        for (int i = incoming.size() - 1; i >= 0 && fromSource > 0; i--) {
+            Swap flying = incoming.get(i);
+            if (!ItemStackUtil.isSameType(flying.stack(), moved) || flying.progress(frameTime) == 0) continue;
+
+            int used = Math.min(fromSource, flying.amount());
+            if (targetSwaps != null) {
+                float eased = flying.easedProgress(frameTime);
+                targetSwaps.add(Swap.of(source, target, ItemStackUtil.copyWithCount(moved, used),
+                        flying.currentX(sourceX, eased), flying.currentY(sourceY, eased), targetX, targetY, frameTime));
+            }
+            fromSource -= used;
+
+            if (used == flying.amount()) {
+                incoming.remove(i);
+            } else {
+                incoming.set(i, flying.withAmount(flying.amount() - used));
+            }
+        }
+        return fromSource;
     }
 
     private static boolean animateCursorClicks() {
         return SmoothSwapping.CONFIG.animateCursorClicks.getValue();
-    }
-
-    private void finishSwapsTo(WidgetSlot slot) {
-        slotSwaps.remove(slot);
     }
 
     private void finishCursorSwaps() {

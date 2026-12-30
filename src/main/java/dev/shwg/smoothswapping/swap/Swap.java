@@ -89,7 +89,7 @@ public final class Swap {
     }
 
     public float currentY(float targetY, float easingProgress) {
-        return  sourceY + offsetY(targetY, easingProgress);
+        return targetY + offsetY(targetY, easingProgress);
     }
 
     public float easedProgress(long now) {

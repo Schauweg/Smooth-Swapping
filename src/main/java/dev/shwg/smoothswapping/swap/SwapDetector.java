@@ -85,9 +85,9 @@ public final class SwapDetector {
                 if (incoming.isEmpty()) continue;
 
                 if (!allSameType(incoming, current)) {
-                    SwapManager.finishSwapsTo(source.swapPoint); //a different item is there now
+                    source.inFlight.addAll(SwapManager.finishSwapsTo(source.swapPoint)); //a different item is there now
                 } else {
-                    SwapManager.trimSwapsTo(source.swapPoint, current.getCount()); //keep flying, with what's left
+                    source.inFlight.addAll(SwapManager.trimSwapsTo(source.swapPoint, current.getCount())); //keep flying, with what's left
                 }
             }
             ItemStack carried = menu.getCarried();
@@ -227,18 +227,46 @@ public final class SwapDetector {
             target.remaining -= amount;
 
             boolean shownByPreview = dragJustEnded
+                    && previewSlots.size() > 1
                     && source.swapPoint.type() == SwapPoint.Type.CURSOR
                     && target.swapPoint.type() == SwapPoint.Type.SLOT
                     && previewSlots.contains(target.slot.index);
             if (shownByPreview) continue;
 
-            //check whether pickup of items with mouse should be animated
+            // check whether pickup of items with mouse should be animated
             boolean involvesCursor = source.swapPoint.type() == SwapPoint.Type.CURSOR
                     || target.swapPoint.type() == SwapPoint.Type.CURSOR;
             boolean isCollect = cursorCollected && target.swapPoint.type() == SwapPoint.Type.CURSOR;
             if (involvesCursor && !isCollect && !SmoothSwapping.CONFIG.animateCursorClicks.getValue()) continue;
 
-            ItemStack stack = ItemStackUtil.copyWithCount(source.stack, amount);
+            // in-flight items leave from where they are right now
+            int fromSlot = amount;
+            for (int i = 0; i < source.inFlight.size() && fromSlot > 0; ) {
+                Swap flying = source.inFlight.get(i);
+                if (!ItemStackUtil.isSameType(flying.stack(), source.stack)) {
+                    i++;
+                    continue;
+                }
+
+                int used = Math.min(fromSlot, flying.amount());
+                float eased = flying.easedProgress(SwapManager.getFrameTime());
+                SwapManager.addSwap(Swap.redirected(source.swapPoint, target.swapPoint,
+                        ItemStackUtil.copyWithCount(flying.stack(), used),
+                        flying.currentX(source.x, eased), flying.currentY(source.y, eased),
+                        target.x, target.y));
+                fromSlot -= used;
+
+                if (used == flying.amount()) {
+                    source.inFlight.remove(i);
+                } else {
+                    source.inFlight.set(i, flying.withAmount(flying.amount() - used));
+                    i++;
+                }
+            }
+            if (fromSlot == 0) continue;
+
+            // the rest leaves from the source position
+            ItemStack stack = ItemStackUtil.copyWithCount(source.stack, fromSlot);
             Swap swap = switch (source.swapPoint.type()) {
                 case SLOT -> switch (target.swapPoint.type()) {
                     case SLOT -> Swap.slotToSlot(source.slot, target.slot, stack);
