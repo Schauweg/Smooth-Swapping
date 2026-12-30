@@ -46,9 +46,10 @@ public final class SwapDetector {
      *   <li>If anything changed:
      *     <ol>
      *       <li>For every source that still has swaps flying into it: if a different item is there now,
-     *           those swaps finish instantly. Otherwise, they keep flying, trimmed to what's still there
-     *           (e.g. a hopper took a few items).</li>
-     *       <li>Pair sources with destinations of the same item, closest first, and create a swap for
+     *           all of them left again; otherwise, the swaps are trimmed to what's still there (e.g. a
+     *           hopper took a few items). What was removed is kept on the source, so those items can
+     *           continue from where they are instead of jumping back to the slot.</li>
+     *       <li>Pair sources with destinations of the same item, closest first, and create the swaps for
      *           every pair via {@link #createSwaps}. Skipped are: items a finished drag-split already
      *           showed in their slots, and simple cursor clicks if they're disabled in the config
      *           (a double-click collect is always animated).</li>
@@ -58,7 +59,7 @@ public final class SwapDetector {
      *   <li>Remember the drag-split state (whether one is running, and over which slots), so the next
      *       frame can tell when a drag-split ends.</li>
      * </ol>
-     *
+     * <p>
      * Items that only appear or only disappear (nothing to pair with) don't animate: they simply
      * show up or vanish, like in vanilla.
      */
@@ -124,7 +125,15 @@ public final class SwapDetector {
         }
     }
 
-
+    /**
+     * Compares every slot and the cursor with the snapshot and collects what changed.
+     * Each slot is compared with its own snapshot entry, by index, so moving items never get confused
+     * with each other. The cursor is compared with the carried stack from the snapshot.
+     *
+     * @param mouseX cursor position in slot space, used as the cursor's position for pairing
+     * @param mouseY cursor position in slot space, used as the cursor's position for pairing
+     * @return every slot (or the cursor) that lost items as a source, every one that gained items as a destination
+     */
     private static Diff diff(AbstractContainerMenu menu, int mouseX, int mouseY) {
         Diff diff = new Diff();
         List<Slot> slots = allSlots(menu);
@@ -138,12 +147,25 @@ public final class SwapDetector {
         return diff;
     }
 
+    /**
+     * Turns the change between one old and one new stack into sources and destinations.
+     * <ul>
+     *   <li>Same stack: nothing changed.</li>
+     *   <li>Same bundle or shulker box with different contents: the contents are compared instead,
+     *       see {@link #addContentChanges}.</li>
+     *   <li>Same item, different count: only the difference counts, as a destination if it grew,
+     *       as a source if it shrank.</li>
+     *   <li>Different item: the new stack is a destination, the old one a source.</li>
+     * </ul>
+     *
+     * @param toChange creates the {@link SlotChange} for this slot or the cursor from a stack
+     */
     private static void addChanges(Diff diff, ItemStack oldStack, ItemStack newStack, Function<ItemStack, SlotChange> toChange) {
         if (ItemStack.matches(oldStack, newStack)) return;
 
         if (ContainerContents.isSameContainer(oldStack, newStack)) {
             addContentChanges(diff, ContainerContents.getContents(oldStack), ContainerContents.getContents(newStack), toChange);
-        }else if (ItemStackUtil.isSameType(oldStack, newStack)) {
+        } else if (ItemStackUtil.isSameType(oldStack, newStack)) {
             int countDelta = newStack.getCount() - oldStack.getCount();
             if (countDelta > 0) {
                 diff.destinations.add(toChange.apply(ItemStackUtil.copyWithCount(newStack, countDelta)));
@@ -191,8 +213,8 @@ public final class SwapDetector {
     // How many items of this type the list holds in total, across all its entries
     private static int countOf(List<ItemStack> stacks, ItemStack type) {
         int count = 0;
-        for (ItemStack stack : stacks){
-            if (ItemStackUtil.isSameType(stack, type)){
+        for (ItemStack stack : stacks) {
+            if (ItemStackUtil.isSameType(stack, type)) {
                 count += stack.getCount();
             }
         }
@@ -215,6 +237,24 @@ public final class SwapDetector {
         return pairs;
     }
 
+    /**
+     * Creates the swaps for the candidate pairs, closest first.
+     * For every pair:
+     * <ol>
+     *   <li>Move as many items as both still have left, and use those amounts up right away,
+     *       so a skipped pair can't be paired again.</li>
+     *   <li>Skip the pair if a finished drag-split already showed these items in their slot
+     *       (only for drags over more than one slot, like vanilla's preview), or if it's a simple cursor
+     *       click while those are disabled in the config. A double-click collect is always animated.</li>
+     *   <li>Items that were still flying into the source continue from where they are now
+     *       ({@link Swap#redirected}).</li>
+     *   <li>The rest starts at the source's position.</li>
+     * </ol>
+     *
+     * @param dragJustEnded   whether a drag-split ended since the last frame
+     * @param previewSlots    the slots that drag covered
+     * @param cursorCollected whether the carried stack grew by collecting matching items (double-click)
+     */
     private static void createSwaps(List<Pair> pairs, boolean dragJustEnded, Set<Integer> previewSlots, boolean cursorCollected) {
         for (Pair pair : pairs) {
             SlotChange source = pair.source;
