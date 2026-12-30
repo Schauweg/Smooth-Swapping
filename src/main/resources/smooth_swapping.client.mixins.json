@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.shwg.smoothswapping.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8.5",
+  "client": [
+    "AbstractContainerScreenAccessor",
+    "AbstractContainerScreenMixin",
+    "GameRendererMixin",
+    "GraphicsMixin",
+    "SlotGroupMixin",
+    "SlotWidgetMixin",
+    "compat.sophisticatedcore.StorageContainerMenuBaseMixin",
+    "compat.sophisticatedcore.StorageScreenBaseMixin"
+  ],
+  "plugin": "dev.shwg.smoothswapping.mixin.SmoothSwappingMixinPlugin",
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
