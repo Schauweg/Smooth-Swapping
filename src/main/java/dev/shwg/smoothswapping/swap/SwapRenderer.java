@@ -29,6 +29,8 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 
 public class SwapRenderer {
 
+    private static @Nullable ItemStack swapStack;
+
     public interface ItemDraw { void draw(ItemStack stack); }
     public interface DecorationDraw { void draw(ItemStack stack, @Nullable String countText); }
 
@@ -125,7 +127,7 @@ public class SwapRenderer {
         drawSwaps(graphics, swaps, x, y, draw, true);
     }
 
-    // Queues every swap at its current offset from the destination (x, y), returns the amount in flight
+    // Queues every swap at its current offset from the destination (x, y)
     private static void drawSwaps(GenericGraphics graphics, List<Swap> swaps, int x, int y, Consumer<Swap> draw, boolean deferred) {
         long now = SwapManager.getFrameTime();
         for (Swap swap : swaps) {
@@ -141,7 +143,7 @@ public class SwapRenderer {
                     g.pushPose();
                     g.getPose().set(savedPose);
                     g.translate(dx, dy);
-                    draw.accept(swap);
+                    drawFlying(swap, draw);
                     g.popPose();
                 });
                 /*?} else if >=1.19.4 {*/
@@ -151,7 +153,7 @@ public class SwapRenderer {
                     graphics.pushPose();
                     graphics.getPose().last().pose().set(savedPose);
                     graphics.translate(dx, dy, Z_OFFSET);
-                    draw.accept(swap);
+                    drawFlying(swap, draw);
                     graphics.popPose();
                 });
                 *//*?} else {*/
@@ -159,7 +161,7 @@ public class SwapRenderer {
                 LEGACY_DEFERRED.add(() -> {
                     graphics.pushPose();
                     graphics.translate(dx, dy, Z_OFFSET);
-                    draw.accept(swap);
+                    drawFlying(swap, draw);
                     graphics.popPose();
                 });
                 *//*?}*/
@@ -167,7 +169,7 @@ public class SwapRenderer {
                 graphics.pushPose();
                 /*~ if >= 1.21.6 'Z_OFFSET' -> '0'*/
                 graphics.translate(dx, dy, 0);
-                draw.accept(swap);
+                drawFlying(swap, draw);
                 graphics.popPose();
             }
         }
@@ -217,5 +219,20 @@ public class SwapRenderer {
                 inFlight += swap.amount();
         }
         return inFlight;
+    }
+
+    // Draws one flying item and marks it, so SmoothSwappingApi.isSwapStack can recognize it during the draw call
+    private static void drawFlying(Swap swap, Consumer<Swap> draw) {
+        ItemStack previous = swapStack;
+        swapStack = swap.stack();
+        try {
+            draw.accept(swap);
+        } finally {
+            swapStack = previous;
+        }
+    }
+    
+    public static boolean isDrawingFlying(ItemStack stack) {
+        return stack != null && stack == swapStack;
     }
 }
