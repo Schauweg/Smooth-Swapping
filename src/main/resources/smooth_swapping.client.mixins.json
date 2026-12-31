@@ -10,6 +10,8 @@
     "GraphicsMixin",
     "SlotGroupMixin",
     "SlotWidgetMixin",
+    "compat.ldlib.ModularUIGuiContainerMixin",
+    "compat.ldlib.SlotWidgetMixin",
     "compat.sophisticatedcore.StorageContainerMenuBaseMixin",
     "compat.sophisticatedcore.StorageScreenBaseMixin"
   ],
