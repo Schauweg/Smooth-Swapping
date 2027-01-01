@@ -1,37 +1,48 @@
 package dev.shwg.smoothswapping.swap;
 
-public final class SwapPoint {
+import net.minecraft.world.inventory.Slot;
+import org.jetbrains.annotations.Nullable;
 
-    private static final int NO_INDEX = -1;
+public final class SwapPoint {
 
     public enum Type { SLOT, CURSOR }
 
-    public static final SwapPoint CURSOR = new SwapPoint(Type.CURSOR, NO_INDEX);
+    public static final SwapPoint CURSOR = new SwapPoint(Type.CURSOR, null);
 
     private final Type type;
-    private final int slotIndex;
+    private final @Nullable Slot slot;
 
-    private SwapPoint(Type type, int slotIndex) {
+    private SwapPoint(Type type, @Nullable Slot slot) {
         this.type = type;
-        this.slotIndex = slotIndex;
+        this.slot = slot;
     }
 
-    public static SwapPoint slot(int slotIndex) {
-        return new SwapPoint(Type.SLOT, slotIndex);
+    public static SwapPoint slot(Slot slot) {
+        return new SwapPoint(Type.SLOT, slot);
     }
 
     public Type type() {
         return type;
     }
 
-    /** Only valid for SLOT points. */
-    public int slotIndex() {
-        if (type != Type.SLOT) throw new IllegalStateException("Not a slot point: " + this);
-        return slotIndex;
+    public @Nullable Slot slot() {
+        return slot;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof SwapPoint that)) return false;
+        return type == that.type && slot == that.slot;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * type.hashCode() + System.identityHashCode(slot);
     }
 
     @Override
     public String toString() {
-        return type == Type.SLOT ? String.valueOf(slotIndex) : "cursor";
+        return type == Type.CURSOR ? "CURSOR" : "SLOT#" + (slot != null ? slot.index : -1);
     }
 }

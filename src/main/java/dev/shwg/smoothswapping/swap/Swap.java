@@ -40,18 +40,18 @@ public final class Swap {
     }
 
     public static Swap slotToSlot(Slot from, Slot to, ItemStack stack) {
-        return new Swap(SwapPoint.slot(from.index), SwapPoint.slot(to.index), stack, from.x, from.y, to.x, to.y, SwapManager.getFrameTime());
+        return new Swap(SwapPoint.slot(from), SwapPoint.slot(to), stack, from.x, from.y, to.x, to.y, SwapManager.getFrameTime());
     }
 
     // mouseX/Y: cursor position now, only used to estimate the distance (the target moves)
     public static Swap slotToCursor(Slot sourceSlot, int mouseX, int mouseY, ItemStack stack) {
-        return new Swap(SwapPoint.slot(sourceSlot.index), SwapPoint.CURSOR, stack,
+        return new Swap(SwapPoint.slot(sourceSlot), SwapPoint.CURSOR, stack,
                 sourceSlot.x, sourceSlot.y, mouseX, mouseY, SwapManager.getFrameTime());
     }
 
     // mouseX/Y: where the carried item was, used as the start position
     public static Swap cursorToSlot(int mouseX, int mouseY, Slot targetSlot, ItemStack stack) {
-        return new Swap(SwapPoint.CURSOR, SwapPoint.slot(targetSlot.index), stack,
+        return new Swap(SwapPoint.CURSOR, SwapPoint.slot(targetSlot), stack,
                 mouseX, mouseY, targetSlot.x, targetSlot.y, SwapManager.getFrameTime());
     }
 

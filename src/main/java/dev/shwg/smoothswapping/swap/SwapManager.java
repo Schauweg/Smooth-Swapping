@@ -3,15 +3,16 @@ package dev.shwg.smoothswapping.swap;
 import com.mojang.blaze3d.platform.Window;
 import dev.shwg.smoothswapping.SmoothSwapping;
 import dev.shwg.smoothswapping.mixin.AbstractContainerScreenAccessor;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-
 import net.minecraft.world.inventory.Slot;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
 import org.jetbrains.annotations.Nullable;
 
 /*? if >=1.21.11 {*/
@@ -23,7 +24,7 @@ import net.minecraft.util.Util;
 public final class SwapManager {
 
     private static long frameTime;
-    private static final Int2ObjectOpenHashMap<List<Swap>> INVENTORY_SWAPS = new Int2ObjectOpenHashMap<>();
+    private static final Reference2ObjectOpenHashMap<Slot, List<Swap>> INVENTORY_SWAPS = new Reference2ObjectOpenHashMap<>();
     private static final List<Swap> CURSOR_SWAPS = new ArrayList<>();
 
     private static boolean errorReported;
@@ -45,9 +46,10 @@ public final class SwapManager {
 
             //removing swaps that arrived this frame
             CURSOR_SWAPS.removeIf(swap -> swap.isFinished(frameTime));
-            for (List<Swap> swaps : INVENTORY_SWAPS.values()) {
+            INVENTORY_SWAPS.values().removeIf(swaps -> {
                 swaps.removeIf(swap -> swap.isFinished(frameTime));
-            }
+                return swaps.isEmpty();
+            });
 
             int mouseX = mouseX();
             int mouseY = mouseY();
@@ -90,27 +92,14 @@ public final class SwapManager {
         return frameTime;
     }
 
-    public static List<Swap> getSwapsTo(int slotIndex) {
-        List<Swap> swaps = INVENTORY_SWAPS.get(slotIndex);
-        return swaps == null ? Collections.emptyList() : Collections.unmodifiableList(swaps);
-    }
-
     public static List<Swap> getSwapsTo(Slot slot) {
-        return getSwapsTo(slot.index);
-    }
-
-    public static List<Swap> getSwapsTo(SwapPoint point) {
-        List<Swap> swaps = swapListFor(point);
+        List<Swap> swaps = INVENTORY_SWAPS.get(slot);
         return swaps == null ? Collections.emptyList() : Collections.unmodifiableList(swaps);
-    }
-
-    public static boolean hasSwapsTo(int slotIndex) {
-        List<Swap> swaps = INVENTORY_SWAPS.get(slotIndex);
-        return swaps != null && !swaps.isEmpty();
     }
 
     public static boolean hasSwapsTo(Slot slot) {
-        return hasSwapsTo(slot.index);
+        List<Swap> swaps = INVENTORY_SWAPS.get(slot);
+        return swaps != null && !swaps.isEmpty();
     }
 
     public static List<Swap> getCursorSwaps() {
@@ -150,26 +139,21 @@ public final class SwapManager {
 
     private static @Nullable List<Swap> swapListFor(SwapPoint point) {
         return switch (point.type()) {
-            case SLOT -> INVENTORY_SWAPS.get(point.slotIndex());
+            case SLOT -> INVENTORY_SWAPS.get(point.slot());
             case CURSOR -> CURSOR_SWAPS;
         };
     }
 
     public static void addSwap(Swap swap) {
         List<Swap> list = switch (swap.target().type()) {
-            case SLOT -> slotList(swap.target().slotIndex());
+            case SLOT -> slotList(swap.target().slot());
             case CURSOR -> CURSOR_SWAPS;
         };
         list.add(swap);
     }
 
-    private static List<Swap> slotList(int slotIndex) {
-        List<Swap> list = INVENTORY_SWAPS.get(slotIndex);
-        if (list == null) {
-            list = new ArrayList<>();
-            INVENTORY_SWAPS.put(slotIndex, list);
-        }
-        return list;
+    private static List<Swap> slotList(Slot slot) {
+        return INVENTORY_SWAPS.computeIfAbsent(slot, k -> new ArrayList<>());
     }
 
     public static void reset() {
