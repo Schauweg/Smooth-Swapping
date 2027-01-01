@@ -51,14 +51,19 @@ public abstract class StorageScreenBaseMixin {
         ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics().renderDeferred(mouseX, mouseY, partialTick);
     }
     *//*?} else {*/
-    /*@WrapMethod(method = "renderSlot", require = 0)
+    /*// renderSlot = m_280092_
+    @WrapMethod(method = {"renderSlot", "m_280092_"}, require = 0)
     private void smoothswapping$slotContext(GuiGraphics guiGraphics, Slot slot, Operation<Void> original) {
         SlotRenderContext.run(slot, () -> original.call(guiGraphics, slot));
     }
 
-    @Inject(method = "renderSuper", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V",
-            shift = At.Shift.AFTER))
+    // renderLabels = m_280003_
+    @Inject(method = "renderSuper", require = 0, at = {
+            @At(value = "INVOKE", shift = At.Shift.AFTER,
+                    target = "Lnet/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"),
+            @At(value = "INVOKE", shift = At.Shift.AFTER,
+                    target = "Lnet/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase;m_280003_(Lnet/minecraft/client/gui/GuiGraphics;II)V")
+    })
     private void smoothswapping$flushDeferred(CallbackInfo ci) {
         SwapRenderer.flushLegacyDeferred();
     }
