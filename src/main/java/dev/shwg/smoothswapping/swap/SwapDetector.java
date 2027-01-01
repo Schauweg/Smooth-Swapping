@@ -25,7 +25,7 @@ public final class SwapDetector {
     private static Screen lastScreen;
     private static AbstractContainerMenu lastMenu;
     private static boolean wasQuickCrafting;
-    private static final Set<Integer> lastQuickCraftSlots = new HashSet<>();
+    private static final Set<Slot> lastQuickCraftSlots = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private SwapDetector() {
     }
@@ -82,7 +82,7 @@ public final class SwapDetector {
         if (!diff.isEmpty()) {
             for (SlotChange source : diff.sources) {
                 ItemStack current = source.slot != null ? source.slot.getItem() : menu.getCarried();
-                List<Swap> incoming = SwapManager.getSwapsTo(source.swapPoint);
+                List<Swap> incoming = SwapManager.getSwapsTo(source.slot);
                 if (incoming.isEmpty()) continue;
 
                 if (!allSameType(incoming, current)) {
@@ -102,8 +102,13 @@ public final class SwapDetector {
         wasQuickCrafting = isQuickCrafting;
         lastQuickCraftSlots.clear();
         if (isQuickCrafting) {
-            /*~ if >=26.4 'Slot s' -> 'SlotWidget s', 's.index' -> 's.slot().index'*/
-            for (Slot s : accessor.smoothswapping$getQuickCraftSlots()) lastQuickCraftSlots.add(s.index);
+            /*? if >=26.4 {*/
+            /*for (SlotWidget s : accessor.smoothswapping$getQuickCraftSlots()) {
+                lastQuickCraftSlots.add(s.slot());
+            }
+            *//*?} else {*/
+            lastQuickCraftSlots.addAll(accessor.smoothswapping$getQuickCraftSlots());
+            /*?}*/
         }
     }
 
@@ -255,7 +260,7 @@ public final class SwapDetector {
      * @param previewSlots    the slots that drag covered
      * @param cursorCollected whether the carried stack grew by collecting matching items (double-click)
      */
-    private static void createSwaps(List<Pair> pairs, boolean dragJustEnded, Set<Integer> previewSlots, boolean cursorCollected) {
+    private static void createSwaps(List<Pair> pairs, boolean dragJustEnded, Set<Slot> previewSlots, boolean cursorCollected) {
         for (Pair pair : pairs) {
             SlotChange source = pair.source;
             SlotChange target = pair.destination;
@@ -270,7 +275,7 @@ public final class SwapDetector {
                     && previewSlots.size() > 1
                     && source.swapPoint.type() == SwapPoint.Type.CURSOR
                     && target.swapPoint.type() == SwapPoint.Type.SLOT
-                    && previewSlots.contains(target.slot.index);
+                    && previewSlots.contains(target.slot);
             if (shownByPreview) continue;
 
             // check whether pickup of items with mouse should be animated
@@ -382,7 +387,7 @@ public final class SwapDetector {
         }
 
         static SlotChange slot(Slot slot, ItemStack stack) {
-            return new SlotChange(slot, SwapPoint.slot(slot.index), slot.x, slot.y, stack);
+            return new SlotChange(slot, SwapPoint.slot(slot), slot.x, slot.y, stack);
         }
 
         static SlotChange cursor(int mouseX, int mouseY, ItemStack stack) {

@@ -513,8 +513,8 @@ public class InventoryWidget extends GenericAbstractWidget {
 
     private void animateSlotToSlot(WidgetSlot from, WidgetSlot to, ItemStack moved) {
         if (moved.isEmpty() || from == to) return;
-        SwapPoint source = SwapPoint.slot(from.getContainerSlot());
-        SwapPoint target = SwapPoint.slot(to.getContainerSlot());
+        SwapPoint source = SwapPoint.slot(from);
+        SwapPoint target = SwapPoint.slot(to);
         List<Swap> targetSwaps = slotSwaps.computeIfAbsent(to, s -> new ArrayList<>());
 
         int fromSlot = redirectInFlight(slotSwaps.get(from), moved, from.x, from.y, source, target, to.x, to.y, targetSwaps);
@@ -527,7 +527,7 @@ public class InventoryWidget extends GenericAbstractWidget {
         if (!animateCursorClicks()) {
             // not animated, but whatever was flying into the slot still left it
             redirectInFlight(slotSwaps.get(from), moved, from.x, from.y,
-                    SwapPoint.slot(from.getContainerSlot()), SwapPoint.CURSOR, lastMouseX - 8, lastMouseY - 8, null);
+                    SwapPoint.slot(from), SwapPoint.CURSOR, lastMouseX - 8, lastMouseY - 8, null);
             return;
         }
         addSlotToCursorSwap(from, moved);
@@ -536,7 +536,7 @@ public class InventoryWidget extends GenericAbstractWidget {
     // No setting check: the double-click collect is always animated, like in-game
     private void addSlotToCursorSwap(WidgetSlot from, ItemStack moved) {
         if (moved.isEmpty()) return;
-        SwapPoint source = SwapPoint.slot(from.getContainerSlot());
+        SwapPoint source = SwapPoint.slot(from);
         int cursorX = lastMouseX - 8;
         int cursorY = lastMouseY - 8;
 
@@ -548,7 +548,7 @@ public class InventoryWidget extends GenericAbstractWidget {
 
     private void animateCursorToSlot(WidgetSlot to, ItemStack moved) {
         if (moved.isEmpty()) return;
-        SwapPoint target = SwapPoint.slot(to.getContainerSlot());
+        SwapPoint target = SwapPoint.slot(to);
         int cursorX = lastMouseX - 8;
         int cursorY = lastMouseY - 8;
 
