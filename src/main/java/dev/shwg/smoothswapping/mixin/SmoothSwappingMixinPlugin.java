@@ -19,6 +19,7 @@ public class SmoothSwappingMixinPlugin implements IMixinConfigPlugin {
 
     // new compats via ".mixin.compat.package", "modId"
     private static final Map<String, String> COMPAT_MIXINS = Map.of(
+            ".mixin.compat.ldlib.", "ldlib",
             ".mixin.compat.sophisticatedcore.", "sophisticatedcore"
     );
 
