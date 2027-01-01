@@ -103,13 +103,8 @@ public final class SwapDetector {
         wasQuickCrafting = isQuickCrafting;
         lastQuickCraftSlots.clear();
         if (isQuickCrafting) {
-            /*? if >=26.4 {*/
-            /*for (SlotWidget s : accessor.smoothswapping$getQuickCraftSlots()) {
-                lastQuickCraftSlots.add(s.slot());
-            }
-            *//*?} else {*/
-            lastQuickCraftSlots.addAll(accessor.smoothswapping$getQuickCraftSlots());
-            /*?}*/
+            /*~ if >=26.4 'Slot s' -> 'SlotWidget s', 'add(s)' -> 'add(s.slot())'*/
+            for (Slot s : accessor.smoothswapping$getQuickCraftSlots()) lastQuickCraftSlots.add(s);
         }
     }
 
