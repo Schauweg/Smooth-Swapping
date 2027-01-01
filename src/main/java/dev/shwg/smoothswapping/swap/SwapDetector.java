@@ -4,6 +4,7 @@ import dev.shwg.smoothswapping.SmoothSwapping;
 import dev.shwg.smoothswapping.mixin.AbstractContainerScreenAccessor;
 import dev.shwg.smoothswapping.util.ContainerContents;
 import dev.shwg.smoothswapping.util.ItemStackUtil;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.NonNullList;
@@ -25,7 +26,7 @@ public final class SwapDetector {
     private static Screen lastScreen;
     private static AbstractContainerMenu lastMenu;
     private static boolean wasQuickCrafting;
-    private static final Set<Slot> lastQuickCraftSlots = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<Slot> lastQuickCraftSlots = new ReferenceOpenHashSet<>();
 
     private SwapDetector() {
     }
