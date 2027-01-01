@@ -34,15 +34,11 @@ public abstract class ModularUIGuiContainerMixin {
     }
 
     @Inject(
-            method = "render",
+            method = "renderItemStackOnMouse",
             require = 0,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/lowdragmc/lowdraglib/gui/modular/ModularUIGuiContainer;renderItemStackOnMouse(Lnet/minecraft/client/gui/GuiGraphics;II)V",
-                    shift = At.Shift.AFTER
-            )
+            at = @At("TAIL")
     )
-    private void smoothswapping$flushDeferred(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void smoothswapping$flushDeferred(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
         SwapRenderer.flushLegacyDeferred();
     }
 }
