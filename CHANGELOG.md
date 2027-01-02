@@ -1,4 +1,4 @@
-# 2.0.0
+# 2.0.1
 - added Api for checking if an ItemStack is a flying swapping ItemStack
 - fix sophisticated core compatibility on older versions
 - fix crash when swapping items with mods that also change how slots are drawn, e.g. Mortaar / Sooty Chimneys
