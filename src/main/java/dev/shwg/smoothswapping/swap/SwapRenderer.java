@@ -8,7 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 /*? if >=1.21.6 {*/
 import org.joml.Matrix3x2f;
@@ -33,6 +32,7 @@ public class SwapRenderer {
 
     public interface ItemDraw { void draw(ItemStack stack); }
     public interface DecorationDraw { void draw(ItemStack stack, @Nullable String countText); }
+    private interface FlyingDraw { void draw(GenericGraphics graphics, Swap swap); }
 
     /*? if <1.21.6 {*/
     /*private static final float Z_OFFSET = 90;
@@ -75,14 +75,14 @@ public class SwapRenderer {
         *//*?}*/
     }
 
-    public static void swapSlotRenderItem(GenericGraphics graphics, ItemStack stack, int x, int y, Slot slot, ItemDraw original) {
+    public static void swapSlotRenderItem(GenericGraphics graphics, ItemStack stack, int x, int y, int seed, Slot slot, ItemDraw original) {
         List<Swap> swaps = SwapManager.getSwapsTo(slot);
         if (swaps.isEmpty()) {
             original.draw(stack);
             return;
         }
 
-        drawSwapsDeferred(graphics, swaps, x, y, swap -> original.draw(swap.stack()));
+        drawSwapsDeferred(graphics, swaps, slot.x, slot.y, (g, swap) -> graphics.renderItem(swap.stack(), x, y, seed));
 
         if (stack.getCount() - inFlightOf(swaps, stack) > 0) {
             original.draw(stack);
@@ -96,7 +96,7 @@ public class SwapRenderer {
             return;
         }
 
-        drawSwapsDeferred(graphics, swaps, x, y, swap -> original.draw(swap.stack(), null));
+        drawSwapsDeferred(graphics, swaps, slot.x, slot.y, (g, swap) -> g.renderItemDecorations(font, swap.stack(), x, y, null));
 
         int ownCount = stack.getCount() - inFlightOf(swaps, stack);
         if (ownCount > 0) {
@@ -111,7 +111,7 @@ public class SwapRenderer {
             return;
         }
 
-        drawSwapsNow(graphics, swaps, x, y, swap -> original.draw(swap.stack(), null));
+        drawSwapsNow(graphics, swaps, x, y, (g, swap) -> original.draw(swap.stack(), null));
 
         int ownCount = stack.getCount() - inFlightOf(swaps, stack);
         if (ownCount > 0) {
@@ -119,16 +119,16 @@ public class SwapRenderer {
         }
     }
 
-    private static void drawSwapsNow(GenericGraphics graphics, List<Swap> swaps, int x, int y, Consumer<Swap> draw) {
+    private static void drawSwapsNow(GenericGraphics graphics, List<Swap> swaps, int x, int y, FlyingDraw draw) {
         drawSwaps(graphics, swaps, x, y, draw, false);
     }
 
-    private static void drawSwapsDeferred(GenericGraphics graphics, List<Swap> swaps, int x, int y, Consumer<Swap> draw) {
+    private static void drawSwapsDeferred(GenericGraphics graphics, List<Swap> swaps, int x, int y, FlyingDraw draw) {
         drawSwaps(graphics, swaps, x, y, draw, true);
     }
 
     // Queues every swap at its current offset from the destination (x, y)
-    private static void drawSwaps(GenericGraphics graphics, List<Swap> swaps, int x, int y, Consumer<Swap> draw, boolean deferred) {
+    private static void drawSwaps(GenericGraphics graphics, List<Swap> swaps, int x, int y, FlyingDraw draw, boolean deferred) {
         long now = SwapManager.getFrameTime();
         for (Swap swap : swaps) {
             float t = swap.easedProgress(now);
@@ -143,7 +143,7 @@ public class SwapRenderer {
                     g.pushPose();
                     g.getPose().set(savedPose);
                     g.translate(dx, dy);
-                    drawFlying(swap, draw);
+                    drawFlying(g, swap, draw);
                     g.popPose();
                 });
                 /*?} else if >=1.19.4 {*/
@@ -153,7 +153,7 @@ public class SwapRenderer {
                     graphics.pushPose();
                     graphics.getPose().last().pose().set(savedPose);
                     graphics.translate(dx, dy, Z_OFFSET);
-                    drawFlying(swap, draw);
+                    drawFlying(graphics, swap, draw);
                     graphics.popPose();
                 });
                 *//*?} else {*/
@@ -161,7 +161,7 @@ public class SwapRenderer {
                 LEGACY_DEFERRED.add(() -> {
                     graphics.pushPose();
                     graphics.translate(dx, dy, Z_OFFSET);
-                    drawFlying(swap, draw);
+                    drawFlying(graphics, swap, draw);
                     graphics.popPose();
                 });
                 *//*?}*/
@@ -169,7 +169,7 @@ public class SwapRenderer {
                 graphics.pushPose();
                 /*~ if >= 1.21.6 'Z_OFFSET' -> '0'*/
                 graphics.translate(dx, dy, 0);
-                drawFlying(swap, draw);
+                drawFlying(graphics, swap, draw);
                 graphics.popPose();
             }
         }
@@ -178,13 +178,13 @@ public class SwapRenderer {
 
 
     // Fallback entry points: same rendering as the vanilla path, but only for the slot's own draw call
-    public static void fallbackSlotRenderItem(GenericGraphics graphics, ItemStack stack, int x, int y, ItemDraw original) {
+    public static void fallbackSlotRenderItem(GenericGraphics graphics, ItemStack stack, int x, int y, int seed, ItemDraw original) {
         Slot slot = fallbackSlot(stack, x, y);
         if (slot == null) {
             original.draw(stack);
             return;
         }
-        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItem(graphics, stack, slot.x, slot.y, slot, original));
+        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItem(graphics, stack, x, y, seed, slot, original));
     }
 
     public static void fallbackSlotRenderItemDecorations(GenericGraphics graphics, Font font, ItemStack stack, int x, int y, @Nullable String countText, DecorationDraw original) {
@@ -193,7 +193,7 @@ public class SwapRenderer {
             original.draw(stack, countText);
             return;
         }
-        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItemDecorations(graphics, font, stack, slot.x, slot.y, countText, slot, original));
+        SlotRenderContext.runFallbackDraw(() -> swapSlotRenderItemDecorations(graphics, font, stack, x, y, countText, slot, original));
     }
 
     // The slot this draw call belongs to, or null if the fallback should leave it alone
@@ -222,11 +222,11 @@ public class SwapRenderer {
     }
 
     // Draws one flying item and marks it, so SmoothSwappingApi.isSwapStack can recognize it during the draw call
-    private static void drawFlying(Swap swap, Consumer<Swap> draw) {
+    private static void drawFlying(GenericGraphics graphics, Swap swap, FlyingDraw draw) {
         ItemStack previous = swapStack;
         swapStack = swap.stack();
         try {
-            draw.accept(swap);
+            draw.draw(graphics, swap);
         } finally {
             swapStack = previous;
         }
