@@ -69,7 +69,8 @@ modSettings {
         },
         "authors" to authorsFormatted,
         "license" to project.property("mod.license").toString(),
-        "issueUrl" to project.property("mod.issueUrl").toString()
+        "issueUrl" to project.property("mod.issueUrl").toString(),
+        "shwgconfigVersion" to project.property("shwgconfig_version").toString()
     )
 }
 

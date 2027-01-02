@@ -31,7 +31,7 @@ side = "CLIENT"
 [[dependencies.${id}]]
 modId = "shwgconfig"
 mandatory = true
-versionRange = "*"
+versionRange = "[${shwgconfigVersion},)"
 ordering = "AFTER"
 side = "CLIENT"
 

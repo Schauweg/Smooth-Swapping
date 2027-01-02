@@ -29,6 +29,6 @@
     "fabricloader": "*",
     "${fabricId}": ">=${fabricVersion}",
     "minecraft": ">=${minecraftVersion}",
-    "shwgconfig": "*"
+    "shwgconfig": ">=${shwgconfigVersion}"
   }
 }
