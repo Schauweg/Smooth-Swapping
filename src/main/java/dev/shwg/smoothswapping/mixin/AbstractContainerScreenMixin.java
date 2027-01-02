@@ -54,7 +54,7 @@ public class AbstractContainerScreenMixin {
     private void smoothswapping$renderSlotItem(GuiGraphics guiGraphics, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
-        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
+        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, seed, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
     }
     *//*? else if >=1.20 { */
     /*~ if neoforge 'renderSlot' -> 'renderSlotContents'*/
@@ -66,35 +66,22 @@ public class AbstractContainerScreenMixin {
     private void smoothswapping$renderSlotItem(GuiGraphics guiGraphics, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
-        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
+        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, seed, slot, stack -> original.call(guiGraphics, stack, x, y, seed));
     }
     /*? else if >=1.19.4 { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderAndDecorateItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"))
     private void smoothswapping$renderSlotItem(ItemRenderer instance, PoseStack poseStack, LivingEntity player, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) poseStack).shwgConfigs$getGraphics();
-        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> original.call(instance, poseStack, player, stack, x, y, seed));
+        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, seed, slot, stack -> original.call(instance, poseStack, player, stack, x, y, seed));
     }
     *//*? else { */
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderAndDecorateItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"))
     private void smoothswapping$renderSlotItem(ItemRenderer instance, LivingEntity player, ItemStack itemStack, int x, int y, int seed, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
-        PoseStack offsetPose = new PoseStack();
-        GenericGraphics graphics = new GenericGraphics(offsetPose);
-
-        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, slot, stack -> {
-            PoseStack modelView = RenderSystem.getModelViewStack();
-            modelView.pushPose();
-            /^~ if >=1.19.3 'multiply' -> 'mul' ^/
-            modelView.last().pose().mul(offsetPose.last().pose());
-            RenderSystem.applyModelViewMatrix();
-            try {
-                original.call(instance, player, stack, x, y, seed);
-            } finally {
-                modelView.popPose();
-                RenderSystem.applyModelViewMatrix();
-            }
-        });
+        // Empty pose, flying items get their offset through it. The screen position lives on the model-view stack
+        GenericGraphics graphics = new GenericGraphics(new PoseStack());
+        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, seed, slot, stack -> original.call(instance, player, stack, x, y, seed));
     }
         *//*?} */
 
@@ -128,24 +115,11 @@ public class AbstractContainerScreenMixin {
     /*@WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderGuiItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void smoothswapping$renderSlotItemDecoration(ItemRenderer instance, Font font, ItemStack itemStack, int x, int y, String countText, Operation<Void> original, @Local(argsOnly = true) Slot slot) {
         SlotRenderContext.markHandled();
-        PoseStack offsetPose = new PoseStack();
-        GenericGraphics graphics = new GenericGraphics(offsetPose);
-
-        SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot, (stack, text) -> {
-            PoseStack modelView = RenderSystem.getModelViewStack();
-            modelView.pushPose();
-            /^~ if >=1.19.3 'multiply' -> 'mul' ^/
-            modelView.last().pose().mul(offsetPose.last().pose());
-            RenderSystem.applyModelViewMatrix();
-            try {
-                original.call(instance, font, stack, x, y, text);
-            } finally {
-                modelView.popPose();
-                RenderSystem.applyModelViewMatrix();
-            }
-        });
+        // Empty pose, flying items get their offset through it. The screen position lives on the model-view stack
+        GenericGraphics graphics = new GenericGraphics(new PoseStack());
+        SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot, (stack, text) -> original.call(instance, font, stack, x, y, text));
     }
-        *//*?} */
+    *//*?} */
 
     /*? if >=26.2 {*/
     /*@Unique

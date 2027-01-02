@@ -30,7 +30,7 @@ public class GraphicsMixin {
             original.call(stack, x, y);
             return;
         }
-        SwapRenderer.fallbackSlotRenderItem(smoothswapping$graphics(), stack, x, y, s -> original.call(s, x, y));
+        SwapRenderer.fallbackSlotRenderItem(smoothswapping$graphics(), stack, x, y, 0, s -> original.call(s, x, y));
     }
 
     /*? if >=26 {*/
@@ -43,7 +43,7 @@ public class GraphicsMixin {
             original.call(stack, x, y, seed);
             return;
         }
-        SwapRenderer.fallbackSlotRenderItem(smoothswapping$graphics(), stack, x, y, s -> original.call(s, x, y, seed));
+        SwapRenderer.fallbackSlotRenderItem(smoothswapping$graphics(), stack, x, y, seed, s -> original.call(s, x, y, seed));
     }
 
     /*? if >=26 {*/

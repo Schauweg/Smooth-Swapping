@@ -30,7 +30,7 @@ public abstract class SlotWidgetMixin {
     private void smoothswapping$renderSlotItem(GuiGraphics guiGraphics, ItemStack itemStack, int x, int y, int seed, Operation<Void> original) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
-        SwapRenderer.swapSlotRenderItem(graphics, itemStack, slot.x, slot.y, slot,
+        SwapRenderer.swapSlotRenderItem(graphics, itemStack, x, y, seed, slot,
                 stack -> original.call(guiGraphics, stack, x, y, seed));
     }
 
@@ -39,7 +39,7 @@ public abstract class SlotWidgetMixin {
     private void smoothswapping$renderSlotItemDecoration(GuiGraphics guiGraphics, Font font, ItemStack itemStack, int x, int y, String countText, Operation<Void> original) {
         SlotRenderContext.markHandled();
         GenericGraphics graphics = ((GraphicsAccessor) guiGraphics).shwgConfigs$getGraphics();
-        SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, slot.x, slot.y, countText, slot,
+        SwapRenderer.swapSlotRenderItemDecorations(graphics, font, itemStack, x, y, countText, slot,
                 (stack, text) -> original.call(guiGraphics, font, stack, x, y, text));
     }
 }
